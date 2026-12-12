@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Dashboard — CampusSync</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background-color: #0b111e;
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding-bottom: 48px;
+      }
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 32px;
+        background-color: #0f172a;
+        border-bottom: 1px solid #1e293b;
+      }
+      .brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 0.9rem;
+      }
+      .badge-portal {
+        background: rgba(45, 212, 191, 0.15);
+        color: #2dd4bf;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.5px;
+      }
+      .teacher-name {
+        color: #cbd5e1;
+        font-weight: 500;
+      }
+      .logout-btn {
+        color: #f87171;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .logout-btn:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 1180px;
+        margin: 28px auto;
+        padding: 0 24px;
+      }
+      .flash {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
+      .flash.success {
+        background: rgba(16, 185, 129, 0.16);
+        color: #34d399;
+        border: 1px solid #059669;
+      }
+      .flash.error {
+        background: rgba(239, 68, 68, 0.16);
+        color: #f87171;
+        border: 1px solid #dc2626;
+      }
+      .section-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #f8fafc;
+        margin-bottom: 16px;
+      }
+      .subject-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+      }
+      .subject-card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .subject-meta {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #2dd4bf;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+      }
+      .subject-name {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .voice-card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 28px;
+      }
+      .voice-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .voice-header h3 {
+        font-size: 1.1rem;
+        color: #ffffff;
+      }
+      .voice-hint {
+        font-size: 0.85rem;
+        color: #94a3b8;
+      }
+      .voice-controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .btn-voice {
+        background-color: #38bdf8;
+        color: #082f49;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+      .btn-voice:hover {
+        background-color: #7dd3fc;
+      }
+      .btn-voice:disabled {
+        background-color: #64748b;
+        color: #f8fafc;
+        cursor: not-allowed;
+      }
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        cursor: pointer;
+      }
+      .checkbox-label input {
+        accent-color: #38bdf8;
+        width: 16px;
+        height: 16px;
+      }
+      .status-banner {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        background-color: #1e293b;
+        color: #38bdf8;
+        border: 1px solid #334155;
+      }
+      .status-banner.error {
+        background-color: #f5e6d3;
+        color: #9a3412;
+        border-color: #fdba74;
+      }
+      .status-banner.success {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border-color: #059669;
+      }
+      .forms-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      @media (max-width: 820px) {
+        .forms-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 22px;
+      }
+      .form-card h3 {
+        font-size: 1.08rem;
+        color: #ffffff;
+        margin-bottom: 16px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin-bottom: 6px;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        background: #0b111e;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #f8fafc;
+        font-size: 0.92rem;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #38bdf8;
+      }
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 11px;
+        background: #2dd4bf;
+        color: #042f2e;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        margin-top: 6px;
+      }
+      .btn-submit:hover {
+        background: #5eead4;
+      }
+      .records-card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 24px;
+        overflow-x: auto;
+      }
+      .records-card h3 {
+        font-size: 1.08rem;
+        color: #ffffff;
+        margin-bottom: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1e293b;
+      }
+      th {
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .badge-pub {
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .pub-yes {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+      }
+      .pub-no {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+      }
+      .pub-rej {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+      .action-btns {
+        display: flex;
+        gap: 8px;
+      }
+      .btn-approve {
+        background: #10b981;
+        color: #022c22;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .btn-reject {
+        background: #ef4444;
+        color: #ffffff;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="brand">CampusSync</div>
+      <div class="nav-right">
+        <span class="badge-portal">TEACHER PORTAL</span>
+        <span class="teacher-name"
+          >{{ session.get('full_name', 'Faculty') }}</span
+        >
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <h2 class="section-title">
+        My Assigned Subjects ({{ subjects|length }})
+      </h2>
+      <div class="subject-grid">
+        {% for sub in subjects %}
+        <div class="subject-card">
+          <div class="subject-meta">
+            {{ sub.code }} &bull; {{ sub.semester }}
+          </div>
+          <div class="subject-name">{{ sub.name }}</div>
+        </div>
+        {% else %}
+        <div class="subject-card">
+          <div class="subject-name">
+            No subjects assigned yet. Ask Admin to assign a subject.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="voice-card">
+        <div class="voice-header">
+          <h3>Voice Command Data Entry</h3>
+          <span class="voice-hint"
+            >Hands-free marks &amp; attendance entry (Offline Vosk Engine)</span
+          >
+        </div>
+
+        <div class="voice-controls">
+          <button type="button" id="startVoiceBtn" class="btn-voice">
+            Start Voice Command
+          </button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="autoSubmitCheck" checked />
+            Auto-submit immediately after speaking
+          </label>
+        </div>
+
+        <div id="voiceStatus" class="status-banner">
+          Ready. Say: "Marks 001 internal 42 external 84" or "Attendance 001
+          attended 36 total 40"
+        </div>
+      </div>
+
+      <div class="forms-grid">
+        <div class="form-card">
+          <h3>Upload Student Marks</h3>
+          <form
+            id="marksForm"
+            action="{{ url_for('teacher_upload_marks') }}"
+            method="POST"
+          >
+            <div class="form-group">
+              <label>Subject</label>
+              <select id="marksSubject" name="subject_id" required>
+                {% for sub in subjects %}
+                <option value="{{ sub.id }}">
+                  {{ sub.code }} — {{ sub.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Student</label>
+              <select id="marksStudent" name="student_id" required>
+                {% for st in students %}
+                <option
+                  value="{{ st.id }}"
+                  data-usn="{{ st.identifier|upper }}"
+                >
+                  {{ st.identifier }} — {{ st.full_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>Internal Marks (0–50)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  id="internalMarks"
+                  name="internal"
+                  min="0"
+                  max="50"
+                  placeholder="42"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>External Marks (0–100)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  id="externalMarks"
+                  name="external_raw"
+                  min="0"
+                  max="100"
+                  placeholder="84"
+                  required
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn-submit">Save Marks</button>
+          </form>
+        </div>
+
+        <div class="form-card">
+          <h3>Update Student Attendance</h3>
+          <form
+            id="attendanceForm"
+            action="{{ url_for('teacher_update_attendance') }}"
+            method="POST"
+          >
+            <div class="form-group">
+              <label>Subject</label>
+              <select id="attSubject" name="subject_id" required>
+                {% for sub in subjects %}
+                <option value="{{ sub.id }}">
+                  {{ sub.code }} — {{ sub.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Student</label>
+              <select id="attStudent" name="student_id" required>
+                {% for st in students %}
+                <option
+                  value="{{ st.id }}"
+                  data-usn="{{ st.identifier|upper }}"
+                >
+                  {{ st.identifier }} — {{ st.full_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>Attended Classes</label>
+                <input
+                  type="number"
+                  id="attendedClasses"
+                  name="attended_classes"
+                  min="0"
+                  placeholder="36"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Total Classes</label>
+                <input
+                  type="number"
+                  id="totalClasses"
+                  name="total_classes"
+                  min="1"
+                  placeholder="40"
+                  required
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn-submit">Update Attendance</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="records-card">
+        <h3>Student Leave Permission Requests ({{ leave_requests|length }})</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>USN</th>
+              <th>Student Name</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lr in leave_requests %}
+            <tr>
+              <td>{{ lr.usn }}</td>
+              <td>{{ lr.student_name }}</td>
+              <td>{{ lr.from_date }}</td>
+              <td>{{ lr.to_date }}</td>
+              <td>{{ lr.reason }}</td>
+              <td>
+                {% if lr.status == 'Approved' %}
+                <span class="badge-pub pub-yes">Approved</span>
+                {% elif lr.status == 'Rejected' %}
+                <span class="badge-pub pub-rej">Rejected</span>
+                {% else %}
+                <span class="badge-pub pub-no">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-btns">
+                  <form
+                    action="{{ url_for('teacher_leave_action', leave_id=lr.id) }}"
+                    method="POST"
+                  >
+                    <input type="hidden" name="decision" value="Approved" />
+                    <button type="submit" class="btn-approve">Approve</button>
+                  </form>
+                  <form
+                    action="{{ url_for('teacher_leave_action', leave_id=lr.id) }}"
+                    method="POST"
+                  >
+                    <input type="hidden" name="decision" value="Rejected" />
+                    <button type="submit" class="btn-reject">Reject</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7">No leave requests received yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="records-card">
+        <h3>Uploaded Marks Records</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>USN</th>
+              <th>Student Name</th>
+              <th>Internal (50)</th>
+              <th>External (100)</th>
+              <th>Total (100)</th>
+              <th>Grade</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks_records %}
+            <tr>
+              <td>{{ m.subject_code }}</td>
+              <td>{{ m.usn }}</td>
+              <td>{{ m.student_name }}</td>
+              <td>{{ m.internal }}</td>
+              <td>{{ m.external_raw }}</td>
+              <td>{{ m.total }}</td>
+              <td><strong>{{ m.grade }}</strong></td>
+              <td>
+                {% if m.published %}
+                <span class="badge-pub pub-yes">Published</span>
+                {% else %}
+                <span class="badge-pub pub-no">Pending Admin</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8">No marks uploaded yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="records-card">
+        <h3>Attendance Records</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>USN</th>
+              <th>Student Name</th>
+              <th>Attended</th>
+              <th>Total</th>
+              <th>Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in attendance_records %}
+            <tr>
+              <td>{{ a.subject_code }}</td>
+              <td>{{ a.usn }}</td>
+              <td>{{ a.student_name }}</td>
+              <td>{{ a.attended_classes }}</td>
+              <td>{{ a.total_classes }}</td>
+              <td>
+                {{ ((a.attended_classes / a.total_classes) * 100)|round(1) if
+                a.total_classes > 0 else 0 }}%
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6">No attendance records yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const voiceBtn = document.getElementById("startVoiceBtn");
+      const statusBox = document.getElementById("voiceStatus");
+      const autoSubmitCheck = document.getElementById("autoSubmitCheck");
+
+      const onesMap = {
+        zero: 0,
+        oh: 0,
+        one: 1,
+        two: 2,
+        three: 3,
+        four: 4,
+        five: 5,
+        six: 6,
+        seven: 7,
+        eight: 8,
+        nine: 9,
+        ten: 10,
+        eleven: 11,
+        twelve: 12,
+        thirteen: 13,
+        fourteen: 14,
+        fifteen: 15,
+        sixteen: 16,
+        seventeen: 17,
+        eighteen: 18,
+        nineteen: 19,
+      };
+      const tensMap = {
+        twenty: 20,
+        thirty: 30,
+        forty: 40,
+        fifty: 50,
+        sixty: 60,
+        seventy: 70,
+        eighty: 80,
+        ninety: 90,
+      };
+
+      function wordsToDigits(text) {
+        const tokens = text
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, "")
+          .split(/\s+/);
+        const out = [];
+        let i = 0;
+
+        while (i < tokens.length) {
+          const w = tokens[i];
+          if (/^\d+$/.test(w)) {
+            out.push(w);
+            i++;
+          } else if (tensMap[w] !== undefined) {
+            let val = tensMap[w];
+            if (
+              i + 1 < tokens.length &&
+              onesMap[tokens[i + 1]] !== undefined &&
+              onesMap[tokens[i + 1]] < 10
+            ) {
+              val += onesMap[tokens[i + 1]];
+              i += 2;
+            } else {
+              i++;
+            }
+            out.push(String(val));
+          } else if (onesMap[w] !== undefined) {
+            if (
+              onesMap[w] < 10 &&
+              i + 2 < tokens.length &&
+              onesMap[tokens[i + 1]] !== undefined &&
+              onesMap[tokens[i + 1]] < 10 &&
+              onesMap[tokens[i + 2]] !== undefined &&
+              onesMap[tokens[i + 2]] < 10
+            ) {
+              out.push(
+                `${onesMap[w]}${onesMap[tokens[i + 1]]}${onesMap[tokens[i + 2]]}`,
+              );
+              i += 3;
+            } else {
+              out.push(String(onesMap[w]));
+              i++;
+            }
+          } else {
+            out.push(w);
+            i++;
+          }
+        }
+        return out.join(" ");
+      }
+
+      function findStudentOption(selectEl, normalizedText) {
+        const options = Array.from(selectEl.options);
+        for (const opt of options) {
+          const usn = (opt.dataset.usn || "").toLowerCase();
+          if (usn && normalizedText.includes(usn)) return opt;
+        }
+        const threeDigit = normalizedText.match(/\b(\d{3})\b/);
+        if (threeDigit) {
+          const suffix = threeDigit[1];
+          const match = options.find((opt) =>
+            (opt.dataset.usn || "").endsWith(suffix),
+          );
+          if (match) return match;
+        }
+        const firstNum = normalizedText.match(/\b(\d{1,2})\b/);
+        if (firstNum) {
+          const padded = firstNum[1].padStart(3, "0");
+          const match = options.find((opt) =>
+            (opt.dataset.usn || "").endsWith(padded),
+          );
+          if (match) return match;
+        }
+        return null;
+      }
+
+      function handleVoiceTranscript(rawTranscript) {
+        const normalized = wordsToDigits(rawTranscript);
+        const isAttendance =
+          normalized.includes("attendance") ||
+          normalized.includes("attended") ||
+          normalized.includes("total") ||
+          normalized.includes("present") ||
+          normalized.includes("absent");
+
+        const targetSelect = isAttendance
+          ? document.getElementById("attStudent")
+          : document.getElementById("marksStudent");
+        const matchedOption = findStudentOption(targetSelect, normalized);
+
+        if (!matchedOption) {
+          statusBox.className = "status-banner error";
+          statusBox.textContent = `Heard "${rawTranscript}" — could not match a student USN. Say the last 3 digits (e.g. "001").`;
+          return;
+        }
+
+        targetSelect.value = matchedOption.value;
+        const studentUsn = matchedOption.dataset.usn;
+
+        const withoutUsn = normalized
+          .replace(new RegExp(`\\b${studentUsn.slice(-3)}\\b`), "")
+          .trim();
+        const nums = (withoutUsn.match(/\b\d+\b/g) || []).map(Number);
+
+        if (isAttendance) {
+          if (nums.length >= 2) {
+            document.getElementById("attendedClasses").value = nums[0];
+            document.getElementById("totalClasses").value = nums[1];
+          } else if (nums.length === 1) {
+            document.getElementById("attendedClasses").value = nums[0];
+          }
+
+          statusBox.className = "status-banner success";
+          statusBox.textContent = `Heard: "${rawTranscript}" → Attendance for ${studentUsn} (${nums[0] ?? "?"}/${nums[1] ?? "?"})`;
+
+          if (autoSubmitCheck.checked && nums.length >= 2) {
+            setTimeout(
+              () => document.getElementById("attendanceForm").submit(),
+              600,
+            );
+          }
+        } else {
+          if (nums.length >= 2) {
+            document.getElementById("internalMarks").value = nums[0];
+            document.getElementById("externalMarks").value = nums[1];
+          } else if (nums.length === 1) {
+            document.getElementById("internalMarks").value = nums[0];
+          }
+
+          statusBox.className = "status-banner success";
+          statusBox.textContent = `Heard: "${rawTranscript}" → Marks for ${studentUsn} (Internal: ${nums[0] ?? "?"}, External: ${nums[1] ?? "?"})`;
+
+          if (autoSubmitCheck.checked && nums.length >= 2) {
+            setTimeout(
+              () => document.getElementById("marksForm").submit(),
+              600,
+            );
+          }
+        }
+      }
+
+      voiceBtn.addEventListener("click", async () => {
+        voiceBtn.disabled = true;
+        voiceBtn.textContent = "Listening (Speak now)...";
+        statusBox.className = "status-banner";
+        statusBox.textContent = "Listening via offline Vosk microphone...";
+
+        try {
+          const response = await fetch("/voice_command", { method: "POST" });
+          const data = await response.json();
+
+          if (data.status === "success") {
+            handleVoiceTranscript(data.transcript);
+          } else {
+            statusBox.className = "status-banner error";
+            statusBox.textContent = data.message;
+          }
+        } catch (err) {
+          statusBox.className = "status-banner error";
+          statusBox.textContent =
+            "Server error while capturing microphone audio.";
+        } finally {
+          voiceBtn.disabled = false;
+          voiceBtn.textContent = "Start Voice Command";
+        }
+      });
+    </script>
+  </body>
+</html>

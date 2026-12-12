@@ -1,0 +1,66 @@
+{% extends "base.html" %} {% block title %}Login — CampusSync{% endblock %} {%
+block content %}
+<div class="login-wrapper">
+  <div class="login-box">
+    <div class="login-header">
+      <span class="brand-badge">CAMPUSSYNC</span>
+      <h1>Welcome Back</h1>
+      <p>Select your portal and sign in to continue</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="role-selector">
+        <label class="role-option">
+          <input type="radio" name="role" value="student" checked />
+          <span>Student</span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="role" value="teacher" />
+          <span>Teacher</span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="role" value="admin" />
+          <span>Admin</span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="username">Username / USN</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Enter username or USN"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        style="width: 100%; margin-top: 0.5rem"
+      >
+        Sign In to Portal
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <div><strong>Demo Logins (Pre-loaded):</strong></div>
+      <div>Admin: <code>admin</code> / <code>admin123</code></div>
+      <div>Teacher: <code>teacher1</code> / <code>teacher123</code></div>
+      <div>Student: <code>3DG24CS001</code> / <code>student123</code></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

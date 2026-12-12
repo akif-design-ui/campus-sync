@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard — CampusSync</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background-color: #0b111e;
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding-bottom: 48px;
+      }
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 32px;
+        background-color: #0f172a;
+        border-bottom: 1px solid #1e293b;
+      }
+      .brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 0.9rem;
+      }
+      .badge-portal {
+        background: rgba(56, 189, 248, 0.15);
+        color: #38bdf8;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.5px;
+      }
+      .logout-btn {
+        color: #f87171;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .logout-btn:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 1180px;
+        margin: 28px auto;
+        padding: 0 24px;
+      }
+      .flash {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
+      .flash.success {
+        background: rgba(16, 185, 129, 0.16);
+        color: #34d399;
+        border: 1px solid #059669;
+      }
+      .flash.error {
+        background: rgba(239, 68, 68, 0.16);
+        color: #f87171;
+        border: 1px solid #dc2626;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+      }
+      .stat-card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .stat-label {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+      }
+      .stat-value {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #2dd4bf;
+      }
+      .card {
+        background: #131c31;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 24px;
+        overflow-x: auto;
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .card-header h3 {
+        font-size: 1.1rem;
+        color: #ffffff;
+      }
+      .btn-download {
+        background: #38bdf8;
+        color: #082f49;
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.86rem;
+      }
+      .leave-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      @media (max-width: 860px) {
+        .leave-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin-bottom: 6px;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        background: #0b111e;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #f8fafc;
+        font-size: 0.92rem;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #38bdf8;
+      }
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 11px;
+        background: #2dd4bf;
+        color: #042f2e;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn-submit:hover {
+        background: #5eead4;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1e293b;
+      }
+      th {
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .badge-approved {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+      }
+      .badge-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+      }
+      .badge-rejected {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+      .event-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #1e293b;
+      }
+      .event-item:last-child {
+        border-bottom: none;
+      }
+      .event-title {
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .event-meta {
+        font-size: 0.82rem;
+        color: #2dd4bf;
+        margin: 3px 0;
+      }
+      .event-desc {
+        font-size: 0.88rem;
+        color: #cbd5e1;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="brand">CampusSync</div>
+      <div class="nav-right">
+        <span class="badge-portal">STUDENT PORTAL</span>
+        <span>{{ student.full_name }} ({{ student.identifier }})</span>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">USN / Roll No</div>
+          <div class="stat-value">{{ student.identifier }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Department &amp; Sem</div>
+          <div class="stat-value">
+            {{ student.department or 'CS' }} &bull; {{ student.semester or '5th
+            Sem' }}
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall Attendance</div>
+          <div class="stat-value">{{ overall_att }}%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Score</div>
+          <div class="stat-value">{{ avg_score }} / 100</div>
+        </div>
+      </div>
+
+      <div class="leave-grid">
+        <div class="card" style="margin-bottom: 0">
+          <div class="card-header">
+            <h3>Apply for Leave Permission</h3>
+          </div>
+          <form action="{{ url_for('student_apply_leave') }}" method="POST">
+            <div class="form-group">
+              <label>Select Teacher / Faculty</label>
+              <select name="teacher_id" required>
+                {% for t in teachers %}
+                <option value="{{ t.id }}">
+                  {{ t.full_name }}{% if t.department %} ({{ t.department }}){%
+                  endif %}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>From Date</label>
+                <input type="date" name="from_date" required />
+              </div>
+              <div class="form-group">
+                <label>To Date</label>
+                <input type="date" name="to_date" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Reason for Leave</label>
+              <textarea
+                name="reason"
+                rows="3"
+                placeholder="e.g., Medical checkup, family function, inter-college hackathon..."
+                required
+              ></textarea>
+            </div>
+            <button type="submit" class="btn-submit">
+              Submit Leave Request
+            </button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom: 0">
+          <div class="card-header">
+            <h3>My Leave Permission Status</h3>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for lr in leave_requests %}
+              <tr>
+                <td>{{ lr.teacher_name }}</td>
+                <td>{{ lr.from_date }}</td>
+                <td>{{ lr.to_date }}</td>
+                <td>{{ lr.reason }}</td>
+                <td>
+                  {% if lr.status == 'Approved' %}
+                  <span class="badge badge-approved">Approved</span>
+                  {% elif lr.status == 'Rejected' %}
+                  <span class="badge badge-rejected">Rejected</span>
+                  {% else %}
+                  <span class="badge badge-pending">Pending</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5">No leave requests submitted yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Published Semester Results</h3>
+          <a href="{{ url_for('download_result_pdf') }}" class="btn-download"
+            >Download Grade Card (PDF)</a
+          >
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject</th>
+              <th>Internal (50)</th>
+              <th>External (100)</th>
+              <th>Ext Conv (50)</th>
+              <th>Total (100)</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks %}
+            <tr>
+              <td>{{ m.subject_code }}</td>
+              <td>{{ m.subject_name }}</td>
+              <td>{{ m.internal }}</td>
+              <td>{{ m.external_raw }}</td>
+              <td>{{ m.external_50 }}</td>
+              <td><strong>{{ m.total }}</strong></td>
+              <td><strong>{{ m.grade }}</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7">No published results available yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Subject-wise Attendance</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject</th>
+              <th>Attended</th>
+              <th>Total Classes</th>
+              <th>Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in attendance %}
+            <tr>
+              <td>{{ a.subject_code }}</td>
+              <td>{{ a.subject_name }}</td>
+              <td>{{ a.attended_classes }}</td>
+              <td>{{ a.total_classes }}</td>
+              <td>
+                {{ ((a.attended_classes / a.total_classes) * 100)|round(1) if
+                a.total_classes > 0 else 0 }}%
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5">No attendance records available yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Upcoming Campus Events</h3>
+        </div>
+        {% for ev in events %}
+        <div class="event-item">
+          <div class="event-title">{{ ev.title }}</div>
+          <div class="event-meta">
+            {{ ev.event_date }} &bull; {{ ev.location }}
+          </div>
+          <div class="event-desc">{{ ev.description }}</div>
+        </div>
+        {% else %}
+        <p>No upcoming campus events.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,502 @@
+{% extends "base.html" %} {% block title %}Admin Dashboard — CampusSync{%
+endblock %} {% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin Control Center</h1>
+    <p>
+      Manage students, teachers, subjects, events, and publish semester results
+    </p>
+  </div>
+  <form method="POST" action="{{ url_for('admin_publish_all') }}">
+    <button type="submit" class="btn btn-success">
+      Publish All Pending Results
+    </button>
+  </form>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Students</div>
+    <div class="stat-value">{{ stats.students }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Teachers</div>
+    <div class="stat-value">{{ stats.teachers }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Subjects</div>
+    <div class="stat-value">{{ stats.subjects }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Results</div>
+    <div class="stat-value">{{ stats.pending_results }}</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab(event, 'tab-users')">
+    Students & Teachers
+  </button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-subjects')">
+    Subjects & Allocation
+  </button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-results')">
+    Review & Publish Results
+  </button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-events')">
+    Campus Events
+  </button>
+</div>
+
+<!-- TAB 1: USERS -->
+<div id="tab-users" class="tab-panel active">
+  <div class="card">
+    <div class="card-header">
+      <h2>Create Student or Teacher Account</h2>
+    </div>
+    <form method="POST" action="{{ url_for('admin_add_user') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Account Role</label>
+          <select name="role" required>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input
+            type="text"
+            name="full_name"
+            placeholder="e.g. Syed Akif"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Login Username / USN</label>
+          <input
+            type="text"
+            name="username"
+            placeholder="e.g. 3DG24CS002"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="text"
+            name="password"
+            placeholder="Set initial password"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>ID / Roll Number</label>
+          <input
+            type="text"
+            name="identifier"
+            placeholder="USN or Faculty ID"
+          />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input
+            type="text"
+            name="department"
+            placeholder="e.g. Computer Science"
+          />
+        </div>
+        <div class="form-group">
+          <label>Semester (Students)</label>
+          <input type="text" name="semester" placeholder="e.g. 5th Sem" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="user@college.edu" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Account</button>
+    </form>
+  </div>
+
+  <!-- BULK UPLOAD STUDENTS CSV -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Bulk Upload Students (CSV)</h2>
+      <span style="color: var(--muted); font-size: 0.85rem">
+        CSV columns: <strong>USN, Name</strong> (optional: Department, Semester,
+        Email, Password)
+      </span>
+    </div>
+    <form
+      method="POST"
+      action="{{ url_for('admin_bulk_upload_students') }}"
+      enctype="multipart/form-data"
+    >
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Select CSV File (.csv)</label>
+          <input type="file" name="csv_file" accept=".csv" required />
+        </div>
+        <div class="form-group">
+          <label>Default Department</label>
+          <input
+            type="text"
+            name="default_department"
+            value="Computer Science"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Default Semester</label>
+          <input type="text" name="default_semester" value="5th Sem" required />
+        </div>
+        <div class="form-group">
+          <label>Default Password</label>
+          <input
+            type="text"
+            name="default_password"
+            value="student123"
+            required
+          />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-success">
+        Upload & Import Students
+      </button>
+    </form>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h2>Registered Students ({{ students|length }})</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>USN</th>
+              <th>Name</th>
+              <th>Sem</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+            <tr>
+              <td><strong>{{ s.identifier }}</strong></td>
+              <td>{{ s.full_name }}</td>
+              <td>{{ s.semester or '-' }}</td>
+              <td>
+                <form
+                  method="POST"
+                  action="{{ url_for('admin_delete_user', user_id=s.id) }}"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="color: var(--muted)">
+                No students added yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Registered Teachers ({{ teachers|length }})</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Name</th>
+              <th>Dept</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in teachers %}
+            <tr>
+              <td><strong>{{ t.username }}</strong></td>
+              <td>{{ t.full_name }}</td>
+              <td>{{ t.department or '-' }}</td>
+              <td>
+                <form
+                  method="POST"
+                  action="{{ url_for('admin_delete_user', user_id=t.id) }}"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="color: var(--muted)">
+                No teachers added yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: SUBJECTS -->
+<div id="tab-subjects" class="tab-panel">
+  <div class="card">
+    <div class="card-header"><h2>Add New Subject & Assign Teacher</h2></div>
+    <form method="POST" action="{{ url_for('admin_add_subject') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Subject Code</label>
+          <input type="text" name="code" placeholder="e.g. BCS502" required />
+        </div>
+        <div class="form-group">
+          <label>Subject Name</label>
+          <input
+            type="text"
+            name="name"
+            placeholder="e.g. Computer Networks"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <input
+            type="text"
+            name="semester"
+            placeholder="e.g. 5th Sem"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Assign Teacher</label>
+          <select name="teacher_id">
+            <option value="">-- Unassigned --</option>
+            {% for t in teachers %}
+            <option value="{{ t.id }}">
+              {{ t.full_name }} ({{ t.username }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Subject</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Subjects & Faculty Allocation</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Subject Name</th>
+            <th>Semester</th>
+            <th>Assigned Teacher</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sub in subjects %}
+          <tr>
+            <td><strong>{{ sub.code }}</strong></td>
+            <td>{{ sub.name }}</td>
+            <td>{{ sub.semester }}</td>
+            <td>
+              <form
+                method="POST"
+                action="{{ url_for('admin_assign_teacher', subject_id=sub.id) }}"
+                class="inline-form"
+              >
+                <select name="teacher_id">
+                  <option value="">-- Unassigned --</option>
+                  {% for t in teachers %}
+                  <option value="{{ t.id }}" {{ 'selected' if sub.teacher_id == t.id else '' }}>
+                    {{ t.full_name }}
+                  </option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline btn-sm">
+                  Update
+                </button>
+              </form>
+            </td>
+            <td>
+              <form
+                method="POST"
+                action="{{ url_for('admin_delete_subject', subject_id=sub.id) }}"
+              >
+                <button type="submit" class="btn btn-danger btn-sm">
+                  Remove
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="color: var(--muted)">
+              No subjects created yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: RESULTS -->
+<div id="tab-results" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2>Review & Publish Student Marks</h2>
+      <span style="color: var(--muted); font-size: 0.85rem"
+        >Internal (50) + External (100 → 50) = Total (100)</span
+      >
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>USN</th>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Internal (50)</th>
+            <th>Ext Raw (100)</th>
+            <th>Ext Conv (50)</th>
+            <th>Final (100)</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in marks_list %}
+          <tr>
+            <td><strong>{{ m.usn }}</strong></td>
+            <td>{{ m.student_name }}</td>
+            <td>{{ m.subject_code }} - {{ m.subject_name }}</td>
+            <td>{{ m.internal }}</td>
+            <td>{{ m.external_raw }}</td>
+            <td>{{ m.external_50 }}</td>
+            <td><strong>{{ m.total }}</strong></td>
+            <td><span class="badge badge-grade">{{ m.grade }}</span></td>
+            <td>
+              {% if m.published %}
+              <span class="badge badge-published">Published</span>
+              {% else %}
+              <span class="badge badge-pending">Pending Review</span>
+              {% endif %}
+            </td>
+            <td>
+              <form
+                method="POST"
+                action="{{ url_for('admin_toggle_publish', mark_id=m.id) }}"
+              >
+                {% if m.published %}
+                <button type="submit" class="btn btn-warning btn-sm">
+                  Unpublish
+                </button>
+                {% else %}
+                <button type="submit" class="btn btn-success btn-sm">
+                  Approve & Publish
+                </button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="10" style="color: var(--muted)">
+              No marks uploaded by teachers yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: EVENTS -->
+<div id="tab-events" class="tab-panel">
+  <div class="card">
+    <div class="card-header"><h2>Add Campus Event</h2></div>
+    <form method="POST" action="{{ url_for('admin_add_event') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Event Title</label>
+          <input
+            type="text"
+            name="title"
+            placeholder="e.g. Annual Tech Symposium"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="event_date" required />
+        </div>
+        <div class="form-group">
+          <label>Venue / Location</label>
+          <input
+            type="text"
+            name="location"
+            placeholder="e.g. Seminar Hall A"
+            required
+          />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          name="description"
+          rows="2"
+          placeholder="Event details and instructions..."
+        ></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Publish Event</button>
+    </form>
+  </div>
+
+  <div class="events-grid">
+    {% for e in events %}
+    <div class="event-card">
+      <div class="event-date">{{ e.event_date }}</div>
+      <h3>{{ e.title }}</h3>
+      <div class="event-loc">{{ e.location }}</div>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 0.9rem">
+        {{ e.description }}
+      </p>
+      <form
+        method="POST"
+        action="{{ url_for('admin_delete_event', event_id=e.id) }}"
+      >
+        <button type="submit" class="btn btn-danger btn-sm">
+          Delete Event
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <p style="color: var(--muted)">No upcoming events posted.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

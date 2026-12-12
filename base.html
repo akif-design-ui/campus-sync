@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}CampusSync{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    {% if session.get('user_id') %}
+    <nav class="navbar">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-badge">CS</span>
+        <span>CampusSync</span>
+      </a>
+      <div class="nav-right">
+        <span class="role-pill">{{ session.get('role') }} Portal</span>
+        <span style="color: var(--muted); font-size: 0.9rem"
+          >{{ session.get('full_name') }}</span
+        >
+        <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm"
+          >Logout</a
+        >
+      </div>
+    </nav>
+    {% endif %}
+
+    <main class="{% if session.get('user_id') %}container{% endif %}">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div
+        class="alerts {% if not session.get('user_id') %}container{% endif %}"
+        style="padding-bottom: 0"
+      >
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    <script>
+      function openTab(evt, tabId) {
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+      }
+    </script>
+  </body>
+</html>
